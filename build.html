@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-title-en="Pixelito – Build your own" data-title-de="Pixelito – Selbst bauen">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pixelito – Build your own</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1><span lang="en">Build your own Pixelito</span><span lang="de">Pixelito selbst bauen</span></h1>
+      <button id="langToggle" type="button" title="Deutsch / English"><span lang="en">Deutsch</span><span lang="de">English</span></button>
+      <a class="button" href="about.html" data-keep-lang><span lang="en">About</span><span lang="de">Über</span></a>
+      <a class="button" href="./">Editor</a>
+    </header>
+    <div class="panel">
+      <div lang="en">
+        <div class="note danger"><b>Use rechargeable NiMH cells only.</b> The panel slowly charges its cells whenever USB is connected (through R3). Alkaline or lithium cells can leak, catch fire or burst.</div>
+        <h2>1. Parts</h2>
+      </div>
+      <div lang="de">
+        <div class="note danger"><b>Nur wiederaufladbare NiMH-Zellen verwenden.</b> Das Panel lädt die Zellen langsam, sobald USB angeschlossen ist (über R3). Alkali- oder Lithiumzellen können auslaufen, sich entzünden oder platzen.</div>
+        <h2>1. Bauteile</h2>
+      </div>
+      <div class="table"><table>
+        <thead><tr><th><span lang="en">Part</span><span lang="de">Teil</span></th><th><span lang="en">Qty</span><span lang="de">Anz.</span></th><th><span lang="en">Example source</span><span lang="de">Beispielquelle</span></th></tr></thead>
+        <tbody>
+          <tr><td>ESP32-S3-Zero (Waveshare)</td><td>1</td><td><a href="https://www.waveshare.com/esp32-s3-zero.htm?sku=25081" rel="noopener">Waveshare SKU25081</a></td></tr>
+          <tr><td><span lang="en">8×8 WS2812 (NeoPixel) LED matrix</span><span lang="de">8×8-LED-Matrix WS2812 (NeoPixel)</span></td><td>1</td><td><a href="https://www.amazon.de/dp/B0GBTP7BX4" rel="noopener">Amazon B0GBTP7BX4</a></td></tr>
+          <tr><td><span lang="en">Pixelito circuit board (PCB)</span><span lang="de">Pixelito-Platine</span></td><td>1</td><td>–</td></tr>
+          <tr><td><span lang="en">Schottky diode STPS2L25U (D1)</span><span lang="de">Schottky-Diode STPS2L25U (D1)</span></td><td>1</td><td><a href="https://www.digikey.at/de/products/detail/stmicroelectronics/STPS2L25U/1039649" rel="noopener">Digikey 497-5573-1-ND</a></td></tr>
+          <tr><td><span lang="en">Resistor 100 kΩ, 1206 (R1, R2)</span><span lang="de">Widerstand 100 kΩ, 1206 (R1, R2)</span></td><td>2</td><td><a href="https://www.digikey.at/de/products/detail/yageo/RC1206FR-07100KL/728492" rel="noopener">Digikey 311-100KFRCT-ND</a></td></tr>
+          <tr><td><span lang="en">Resistor 47 Ω, 1206 (R3)</span><span lang="de">Widerstand 47 Ω, 1206 (R3)</span></td><td>1</td><td><a href="https://www.digikey.at/de/products/detail/yageo/RC1206FR-0747RL/728930" rel="noopener">Digikey 311-47.0FRCT-ND</a></td></tr>
+          <tr><td><span lang="en">Push button, SMD, 4 pins (SW1)</span><span lang="de">Taster, SMD, 4-polig (SW1)</span></td><td>1</td><td><a href="https://www.digikey.at/de/products/detail/littelfuse-c-k/PTS645SK50SMTR92-LFS/1162183" rel="noopener">Digikey CKN9087CT-ND</a></td></tr>
+          <tr><td><span lang="en">AAA battery holder (3 cells)</span><span lang="de">AAA-Batteriehalter (3 Zellen)</span></td><td>1</td><td><a href="https://www.amazon.de/dp/B0C2Q5QQ7T" rel="noopener">Amazon B0C2Q5QQ7T</a></td></tr>
+          <tr><td><span lang="en">Rechargeable AAA NiMH cell</span><span lang="de">AAA-NiMH-Akku</span></td><td>3</td><td><a href="https://www.ikea.com/at/de/p/ladda-akku-aufladbar-hr03-aaa-1-2-v-90509819" rel="noopener">Ikea LADDA</a></td></tr>
+          <tr><td><span lang="en">Magnet 4 × 3 mm</span><span lang="de">Magnet 4 × 3 mm</span></td><td>4</td><td><a href="https://www.amazon.de/dp/B0D31NCQNS" rel="noopener">Amazon B0D31NCQNS</a></td></tr>
+          <tr><td><span lang="en">PLA filament for the enclosure</span><span lang="de">PLA-Filament für das Gehäuse</span></td><td>ca. 75 g</td><td>–</td></tr>
+          <tr><td><span lang="en">USB-C data cable</span><span lang="de">USB-C-Datenkabel</span></td><td>1</td><td>–</td></tr>
+        </tbody>
+      </table></div>
+      <div lang="en">
+        <p>You also need a soldering iron, fine solder, super glue and a 3D printer (or a printing service).</p>
+        <h2>2. Solder the circuit board</h2>
+        <p>Work without batteries and USB.</p>
+      </div>
+      <div lang="de">
+        <p>Außerdem: Lötkolben, dünnes Lötzinn, Superkleber und ein 3D-Drucker (oder ein Druckdienst).</p>
+        <h2>2. Platine löten</h2>
+        <p>Ohne Batterien und ohne USB arbeiten.</p>
+      </div>
+      <div class="figures"><img src="images/pcb.webp" width="640" alt="3D view of the assembled circuit board with labelled parts"></div>
+      <div lang="en">
+        <ol>
+          <li>Place the <b>ESP32-S3-Zero</b> with its USB socket at the edge of the board, as shown. Fix one corner, check the position, then solder the other pads.</li>
+          <li>Solder the board to the <b>LED matrix</b> (three solder pads at <b>J1</b>). Make sure you use the correct connector of the LED matrix (<b>Vin</b>, not <b>Vout</b>) and that the edges of the board align exactly with the edges of the LED matrix. Fix the board to the matrix with super glue at the opposite edge. This protects the solder pads when you plug in the USB cable later.</li>
+          <li>Solder the resistors: <b>R1</b> and <b>R2</b> are 100 kΩ, <b>R3</b> is 47 Ω. Their direction does not matter.</li>
+          <li>Solder the diode <b>D1</b>. Its stripe (cathode) goes to the pad marked <b>VCC</b>, on the side of the button. The wrong way round, the panel will not run properly on batteries.</li>
+          <li>Solder the button <b>SW1</b>.</li>
+          <li>Connect the battery holder to <b>BT1</b>: red to <b>+</b>, black to <b>−</b>.</li>
+          <li>Check for solder bridges, especially between <b>VCC</b> and <b>GND</b>, before you connect USB or insert the cells.</li>
+        </ol>
+      </div>
+      <div lang="de">
+        <ol>
+          <li>Den <b>ESP32-S3-Zero</b> mit der USB-Buchse zum Platinenrand auflegen, wie im Bild. Eine Ecke fixieren, Lage prüfen, dann die übrigen Pads löten.</li>
+          <li>Die Platine an die <b>LED-Matrix</b> löten (drei Lötpads bei <b>J1</b>). Darauf achten, dass der richtige Anschluss der LED-Matrix verwendet wird (<b>Vin</b>, nicht <b>Vout</b>) und dass die Kanten der Platine genau mit den Kanten der LED-Matrix abschließen. Die Platine an der gegenüberliegenden Kante mit Superkleber an der Matrix fixieren. Das schützt die Lötpads, wenn später das USB-Kabel angesteckt wird.</li>
+          <li>Widerstände löten: <b>R1</b> und <b>R2</b> haben 100 kΩ, <b>R3</b> hat 47 Ω. Die Richtung ist egal.</li>
+          <li>Diode <b>D1</b> löten. Der Strich (Kathode) gehört zum Pad <b>VCC</b> auf der Seite des Tasters. Verkehrt herum läuft das Panel nicht richtig mit Batterien.</li>
+          <li>Taster <b>SW1</b> löten.</li>
+          <li>Den Batteriehalter an <b>BT1</b> anschließen: Rot an <b>+</b>, Schwarz an <b>−</b>.</li>
+          <li>Auf Lötbrücken prüfen, vor allem zwischen <b>VCC</b> und <b>GND</b>, bevor USB angesteckt oder die Zellen eingelegt werden.</li>
+        </ol>
+      </div>
+      <div lang="en">
+        <h2>3. Print the enclosure and assemble</h2>
+        <p>Print the enclosure in PLA (about 75 g). The front needs a white filament so the pixels shine through. Test the electronics (step 4) before you close it.</p>
+        <h2>4. Install the firmware</h2>
+        <ol>
+          <li>Install <a href="https://platformio.org/install" rel="noopener">PlatformIO</a> and get the Pixelito source code.</li>
+          <li>Connect the panel by USB and run this in the project folder:
+            <pre><code>pio run -e waveshare-esp32-s3-zero-battery --target upload</code></pre></li>
+          <li>If the board is not found, hold its <b>BOOT</b> button while plugging in USB, then try again.</li>
+        </ol>
+        <h2>5. First start</h2>
+        <ol>
+          <li>Join the Wi-Fi <code>Pixelito-XXXX</code>; the editor should then open automatically. Or open the <a href="./">editor</a> on this website in Chrome or Edge and press <b>Connect USB</b>.</li>
+          <li>Press the folder icon (<b>Load scene</b>) and pick one of the ready-made scenes.</li>
+          <li>Press <b>Save &amp; Run</b>. The panel now plays it after every start.</li>
+        </ol>
+        <h2>Batteries and charging</h2>
+        <ul>
+          <li>When the cells are nearly empty, the panel shows a battery outline with two red blinking pixels. Connect USB to charge.</li>
+          <li>The green charging display is only a 15-hour timer. It does not measure how full the cells are.</li>
+          <li>There is no charge controller. Do not leave the panel charging unattended or connected to USB permanently with cells inserted.</li>
+          <li>The low-battery display does not switch the panel off. Remove the cells if you do not use it for a while.</li>
+        </ul>
+        <h2>Design files</h2>
+        <div class="note">The files for the circuit board and the enclosure and the firmware source code will be linked here.</div>
+      </div>
+      <div lang="de">
+        <h2>3. Gehäuse drucken und zusammenbauen</h2>
+        <p>Das Gehäuse aus PLA drucken (etwa 75 g). Die Front braucht ein weißes Filament, damit die Pixel durchleuchten. Die Elektronik vor dem Schließen testen (Schritt 4).</p>
+        <h2>4. Firmware installieren</h2>
+        <ol>
+          <li><a href="https://platformio.org/install" rel="noopener">PlatformIO</a> installieren und den Pixelito-Quellcode besorgen.</li>
+          <li>Das Panel per USB anschließen und im Projektordner ausführen:
+            <pre><code>pio run -e waveshare-esp32-s3-zero-battery --target upload</code></pre></li>
+          <li>Wird das Board nicht gefunden: beim Anstecken von USB die <b>BOOT</b>-Taste halten und erneut versuchen.</li>
+        </ol>
+        <h2>5. Erster Start</h2>
+        <ol>
+          <li>Mit dem WLAN <code>Pixelito-XXXX</code> verbinden; der Editor sollte sich dann automatisch öffnen. Oder den <a href="./">Editor</a> auf dieser Website in Chrome oder Edge öffnen und <b>Connect USB</b> drücken.</li>
+          <li>Das Ordnersymbol (<b>Load scene</b>) drücken und eine fertige Szene auswählen.</li>
+          <li><b>Save &amp; Run</b> drücken. Das Panel spielt sie nun nach jedem Start.</li>
+        </ol>
+        <h2>Batterien und Laden</h2>
+        <ul>
+          <li>Sind die Zellen fast leer, zeigt das Panel einen Batterieumriss mit zwei rot blinkenden Pixeln. Zum Laden USB anschließen.</li>
+          <li>Die grüne Ladeanzeige ist nur ein 15-Stunden-Timer. Sie misst nicht, wie voll die Zellen sind.</li>
+          <li>Es gibt keinen Laderegler. Das Panel nicht unbeaufsichtigt laden und mit eingelegten Zellen nicht dauerhaft an USB lassen.</li>
+          <li>Die Batteriewarnung schaltet das Panel nicht ab. Bei längerem Nichtgebrauch die Zellen herausnehmen.</li>
+        </ul>
+        <h2>Konstruktionsdateien</h2>
+        <div class="note">Die Dateien für Platine und Gehäuse sowie der Quellcode der Firmware werden hier verlinkt.</div>
+      </div>
+    </div>
+  </main>
+  <script src="site.js"></script>
+</body>
+</html>

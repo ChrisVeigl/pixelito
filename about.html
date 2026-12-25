@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-title-en="Pixelito – About" data-title-de="Pixelito – Über das Projekt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pixelito – About</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Pixelito</h1>
+      <button id="langToggle" type="button" title="Deutsch / English"><span lang="en">Deutsch</span><span lang="de">English</span></button>
+      <a class="button" href="./">Editor</a>
+    </header>
+    <div class="panel">
+      <div lang="en">
+        <h2>What is it?</h2>
+        <p>Pixelito is a small, self-built LED panel with 8×8 color pixels. An ESP32 microcontroller plays your animations, fades and scrolling texts. You design them in the browser, on a phone or computer; no app and no internet connection is needed.</p>
+      </div>
+      <div lang="de">
+        <h2>Was ist das?</h2>
+        <p>Pixelito ist ein kleines, selbst gebautes LED-Panel mit 8×8 Farbpixeln. Ein ESP32-Mikrocontroller spielt eigene Animationen, Überblendungen und Lauftexte ab. Gestaltet wird im Browser, am Handy oder Computer; weder App noch Internetverbindung sind nötig.</p>
+      </div>
+      <div class="figures">
+        <img src="images/enclosure.webp" width="330" alt="3D rendering of the Pixelito enclosure">
+        <img src="images/ghost.webp" width="260" alt="Pixel art ghost drawn in the editor">
+      </div>
+      <div lang="en">
+        <h2>What it can do</h2>
+        <ul>
+          <li>Up to 32 scenes in a playlist: animations with up to 32 frames, fading animations and scrolling texts.</li>
+          <li>Plays on its own after switching on. A press of its button skips to the next scene.</li>
+          <li>Keeps a library of named scenes, including a few ready-made ones.</li>
+          <li>Several panels can be linked by radio, so texts and animations run from one to the next.</li>
+          <li>Controlled over its own Wi-Fi or over USB, also from your own programs.</li>
+        </ul>
+        <h2>Two ways to control it</h2>
+        <ul>
+          <li><b>Wi-Fi:</b> join the panel's network <code>Pixelito-XXXX</code> (no password) and open <code>http://192.168.4.1/</code>. Works on phones and computers.</li>
+          <li><b>USB:</b> open the editor on this website in Chrome or Edge on a computer, plug in the panel and press <b>Connect USB</b>.</li>
+        </ul>
+        <p>You can also try the editor without a panel. <b>Demos</b> loads example scenes.</p>
+      </div>
+      <div lang="de">
+        <h2>Was es kann</h2>
+        <ul>
+          <li>Bis zu 32 Szenen in einer Abspielliste: Animationen mit bis zu 32 Frames, überblendete Animationen und Lauftexte.</li>
+          <li>Spielt nach dem Einschalten selbstständig ab. Ein Druck auf die Taste springt zur nächsten Szene.</li>
+          <li>Speichert eine Bibliothek benannter Szenen, einige sind schon dabei.</li>
+          <li>Mehrere Panels lassen sich per Funk verbinden, sodass Texte und Animationen von einem zum nächsten laufen.</li>
+          <li>Steuerung über das eigene WLAN oder über USB, auch aus eigenen Programmen.</li>
+        </ul>
+        <h2>Zwei Wege zur Steuerung</h2>
+        <ul>
+          <li><b>WLAN:</b> mit dem Netz <code>Pixelito-XXXX</code> des Panels verbinden (ohne Passwort) und <code>http://192.168.4.1/</code> öffnen. Funktioniert am Handy und am Computer.</li>
+          <li><b>USB:</b> den Editor auf dieser Website am Computer in Chrome oder Edge öffnen, das Panel anstecken und <b>Connect USB</b> drücken.</li>
+        </ul>
+        <p>Der Editor lässt sich auch ohne Panel ausprobieren. <b>Demos</b> lädt Beispielszenen.</p>
+      </div>
+      <div class="figures"><img src="images/editor.webp" width="300" alt="The Pixelito editor"></div>
+      <div class="actions">
+        <a class="button primary" href="./"><span lang="en">Open the editor</span><span lang="de">Editor öffnen</span></a>
+        <a class="button" href="build.html" data-keep-lang><span lang="en">Build your own</span><span lang="de">Selbst bauen</span></a>
+        <a class="button" href="help.html" data-keep-lang><span lang="en">Editor help</span><span lang="de">Hilfe zum Editor</span></a>
+      </div>
+    </div>
+  </main>
+  <script src="site.js"></script>
+</body>
+</html>

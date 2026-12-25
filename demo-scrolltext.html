@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo: scrolltext</title>
+</head>
+<body>
+
+<h1>Demo: scrolltext</h1>
+<p>Scrolls the word "HI" across the panel, one column at a time.</p>
+
+<button onclick="connectUsb()">Connect USB (optional)</button>
+<button onclick="runDemo()">Run demo</button>
+
+<pre id="log"></pre>
+
+<script>
+  // Falls back to this address when no USB connection was made.
+  const wifiBaseUrl = 'http://192.168.4.1';
+
+  // Set once connectUsb() succeeds; sendCommand() then uses USB instead of Wi-Fi.
+  let usbWriter = null;
+
+  function log(message) {
+    document.getElementById('log').textContent += message + '\n';
+  }
+
+  function sleep(milliseconds) {
+    return new Promise(function (resolve) {
+      setTimeout(resolve, milliseconds);
+    });
+  }
+
+  async function connectUsb() {
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    usbWriter = port.writable.getWriter();
+    log('Connected over USB.');
+  }
+
+  // Sends one GET request to the panel: over USB if connected, otherwise over Wi-Fi.
+  async function sendCommand(path) {
+    if (usbWriter) {
+      const line = 'GET ' + path + '\n';
+      await usbWriter.write(new TextEncoder().encode(line));
+    } else {
+      await fetch(wifiBaseUrl + path);
+    }
+    log(path);
+  }
+
+  async function runDemo() {
+    // A tiny 5-column-wide bitmap font. In each number, bit 0 is the top row,
+    // bit 6 is the bottom row (the panel is 8 rows tall, so row 7 is always off).
+    const letterH = [0x7f, 0x08, 0x08, 0x08, 0x7f];
+    const letterI = [0x00, 0x41, 0x7f, 0x41, 0x00];
+    const gap = [0];
+    const blankTail = [0, 0, 0, 0, 0, 0, 0, 0];
+    const columns = letterH.concat(gap, letterI, blankTail);
+
+    // Slide an 8-column window across the message, one column per step.
+    for (let offset = 0; offset < columns.length; offset++) {
+      let colors = '';
+      for (let row = 0; row < 8; row++) {
+        for (let column = 0; column < 8; column++) {
+          const columnBits = columns[offset + column] || 0;
+          const pixelIsOn = (columnBits & (1 << row)) !== 0;
+          colors += pixelIsOn ? 'ffffff' : '000000';
+        }
+      }
+      await sendCommand('/api/frame?colors=' + colors);
+      await sleep(150);
+    }
+    await sendCommand('/api/clear');
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo: small animation</title>
+</head>
+<body>
+
+<h1>Demo: small animation</h1>
+<p>Moves a single red pixel across the top row by sending a full 64-pixel frame each step.</p>
+
+<button onclick="connectUsb()">Connect USB (optional)</button>
+<button onclick="runDemo()">Run demo</button>
+
+<pre id="log"></pre>
+
+<script>
+  // Falls back to this address when no USB connection was made.
+  const wifiBaseUrl = 'http://192.168.4.1';
+
+  // Set once connectUsb() succeeds; sendCommand() then uses USB instead of Wi-Fi.
+  let usbWriter = null;
+
+  function log(message) {
+    document.getElementById('log').textContent += message + '\n';
+  }
+
+  function sleep(milliseconds) {
+    return new Promise(function (resolve) {
+      setTimeout(resolve, milliseconds);
+    });
+  }
+
+  async function connectUsb() {
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    usbWriter = port.writable.getWriter();
+    log('Connected over USB.');
+  }
+
+  // Sends one GET request to the panel: over USB if connected, otherwise over Wi-Fi.
+  async function sendCommand(path) {
+    if (usbWriter) {
+      const line = 'GET ' + path + '\n';
+      await usbWriter.write(new TextEncoder().encode(line));
+    } else {
+      await fetch(wifiBaseUrl + path);
+    }
+    log(path);
+  }
+
+  async function runDemo() {
+    // /api/frame expects 64 six-digit colors, one per pixel, in row-major order.
+    for (let litIndex = 0; litIndex < 8; litIndex++) {
+      let colors = '';
+      for (let index = 0; index < 64; index++) {
+        colors += (index === litIndex) ? 'ff0000' : '000000';
+      }
+      await sendCommand('/api/frame?colors=' + colors);
+      await sleep(200);
+    }
+    await sendCommand('/api/clear');
+  }
+</script>
+
+</body>
+</html>

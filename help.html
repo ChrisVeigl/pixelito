@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pixelito – Help</title>
+  <style>
+    :root { color-scheme: dark; --bg: #101416; --panel: #1b2225; --line: #354146; --text: #f3f5f4; --muted: #9aa8aa; --accent: #e2b11e; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: radial-gradient(circle at 50% 0%, #263337, var(--bg) 60%) fixed; color: var(--text); font: 16px/1.5 ui-sans-serif, system-ui, sans-serif; }
+    main { width: min(100%, 640px); margin: 0 auto; }
+    header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    header h1 { flex: 1; margin: 0; font-size: clamp(1.5rem, 5vw, 2.1rem); letter-spacing: .02em; }
+    a.button, button { display: inline-flex; align-items: center; min-height: 38px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 6px; background: #273135; color: var(--text); font: inherit; text-decoration: none; cursor: pointer; }
+    a.button:hover, button:hover { border-color: var(--accent); }
+    .panel { padding: 8px 20px 20px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--panel) 92%, transparent); box-shadow: 0 18px 50px #0005; }
+    h2 { margin: 22px 0 6px; font-size: 1.15rem; color: var(--accent); }
+    p, ul, ol { margin: 6px 0; }
+    ul, ol { padding-left: 1.3em; }
+    li { margin-bottom: 4px; }
+    b { font-weight: 600; }
+    code { padding: 1px 5px; border-radius: 4px; background: var(--bg); font-size: .92em; }
+    .muted { color: var(--muted); }
+    svg { display: block; max-width: 100%; height: auto; }
+    .figure { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin: 10px 0; }
+    .num { display: inline-block; min-width: 1.5em; margin-right: 2px; border-radius: 50%; background: var(--accent); color: #181512; font-size: .85em; font-weight: 700; text-align: center; }
+    [data-lang=en] [lang=de], [data-lang=de] [lang=en] { display: none; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="gestures" viewBox="0 0 120 50">
+            <g fill="#101010" stroke="#354146">
+              <rect x="2" y="6" width="12" height="12" rx="2"/><rect x="16" y="6" width="12" height="12" rx="2" fill="#e2b11e"/><rect x="30" y="6" width="12" height="12" rx="2" fill="#e2b11e"/><rect x="2" y="20" width="12" height="12" rx="2"/><rect x="16" y="20" width="12" height="12" rx="2"/><rect x="30" y="20" width="12" height="12" rx="2" fill="#e2b11e"/>
+              <rect x="70" y="6" width="12" height="12" rx="2"/><rect x="84" y="6" width="12" height="12" rx="2"/><rect x="98" y="6" width="12" height="12" rx="2"/><rect x="70" y="20" width="12" height="12" rx="2"/><rect x="84" y="20" width="12" height="12" rx="2" fill="#e2b11e"/><rect x="98" y="20" width="12" height="12" rx="2"/>
+            </g>
+            <path d="M8 12L22 12L36 12L36 26" fill="none" stroke="#f3f5f4" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <circle cx="8" cy="12" r="3" fill="#f3f5f4"/>
+            <circle cx="90" cy="26" r="9" fill="none" stroke="#f3f5f4" stroke-width="1.5" stroke-dasharray="2 2"/>
+            <path d="M99 26h14m-4-4 4 4-4 4" fill="none" stroke="#e2b11e" stroke-width="2"/>
+            <g fill="#9aa8aa" font-size="8" text-anchor="middle" font-family="sans-serif"><text x="22" y="46">1</text><text x="90" y="46">2</text></g>
+              </symbol>
+  </svg>
+  <main>
+    <header>
+      <h1><span lang="en">Pixelito – Help</span><span lang="de">Pixelito – Hilfe</span></h1>
+      <button id="langToggle" type="button" title="Deutsch / English"><span lang="en">Deutsch</span><span lang="de">English</span></button>
+      <a class="button" id="back" href="./"><span lang="en">Editor</span><span lang="de">Editor</span></a>
+    </header>
+    <div class="panel">
+
+      <div lang="en">
+        <h2>Overview</h2>
+        <p>The editor builds a playlist of up to <b>32 scenes</b> for the 8×8 LED panel. A scene is an <b>animation</b>, a <b>fading animation</b> or a <b>scrolling text</b>. Changes appear on the panel live, but only <b>Save &amp; Run</b> keeps them: reloading the page discards unsaved edits.</p>
+        <ol>
+          <li>Join the Wi-Fi <code>Pixelito-XXXX</code> (no password). The editor opens by itself or at <code>http://192.168.4.1/</code>. If it does not load, switch off mobile data and use <code>http://</code>, not <code>https://</code>. In Chrome/Edge you can also use <b>Connect USB</b> instead.</li>
+          <li>Draw or type something, check it on the panel.</li>
+          <li>Press <b>Save &amp; Run</b>.</li>
+        </ol>
+      </div>
+      <div lang="de">
+        <h2>Überblick</h2>
+        <p>Der Editor erstellt eine Abspielliste mit bis zu <b>32 Szenen</b> für das 8×8-LED-Panel. Eine Szene ist eine <b>Animation</b>, eine <b>überblendete Animation</b> oder ein <b>Lauftext</b>. Änderungen erscheinen sofort am Panel, bleiben aber nur mit <b>Save &amp; Run</b> erhalten: Beim Neuladen der Seite gehen nicht gespeicherte Änderungen verloren.</p>
+        <ol>
+          <li>Mit dem WLAN <code>Pixelito-XXXX</code> verbinden (ohne Passwort). Der Editor öffnet sich von selbst oder unter <code>http://192.168.4.1/</code>. Falls er nicht lädt: mobile Daten ausschalten und <code>http://</code> statt <code>https://</code> verwenden. In Chrome/Edge geht stattdessen auch <b>Connect USB</b>.</li>
+          <li>Zeichnen oder Text eingeben und am Panel prüfen.</li>
+          <li><b>Save &amp; Run</b> drücken.</li>
+        </ol>
+      </div>
+
+      <div class="figure">
+        <svg viewBox="0 0 150 130" width="190" role="img" aria-label="Editor layout">
+          <g fill="none" stroke="#354146" stroke-width="1.5">
+            <rect x="1" y="1" width="148" height="128" rx="6" fill="#1b2225"/>
+            <rect x="8" y="8" width="134" height="12" rx="3" fill="#273135"/>
+            <rect x="8" y="26" width="134" height="12" rx="3"/>
+            <rect x="8" y="42" width="134" height="12" rx="3"/>
+            <rect x="8" y="106" width="134" height="8" rx="2"/>
+            <rect x="8" y="117" width="134" height="8" rx="2"/>
+          </g>
+          <g fill="#101010" stroke="#e2b11e" stroke-width=".6">
+            <rect x="43" y="58" width="64" height="30"/>
+          </g>
+          <path d="M43 66.5h64M43 73h64M43 80h64M51 58v30M59 58v30M67 58v30M75 58v30M83 58v30M91 58v30M99 58v30" stroke="#354146" stroke-width=".6"/>
+          <g>
+            <rect x="43" y="92" width="10" height="8" rx="2" fill="#ff6b35"/><rect x="56" y="92" width="10" height="8" rx="2" fill="#39b86f"/><rect x="69" y="92" width="10" height="8" rx="2" fill="#3b82f6"/><rect x="82" y="92" width="10" height="8" rx="2" fill="#e2b11e"/><rect x="95" y="92" width="10" height="8" rx="2" fill="#f3f5f4"/>
+          </g>
+          <g fill="#e2b11e" font-size="9" font-weight="700" text-anchor="middle" font-family="sans-serif">
+            <circle cx="13" cy="14" r="5.5"/><circle cx="13" cy="32" r="5.5"/><circle cx="13" cy="48" r="5.5"/><circle cx="30" cy="73" r="5.5"/><circle cx="30" cy="96" r="5.5"/><circle cx="13" cy="111" r="5.5"/>
+          </g>
+          <g fill="#181512" font-size="8" font-weight="700" text-anchor="middle" font-family="sans-serif">
+            <text x="13" y="17">1</text><text x="13" y="35">2</text><text x="13" y="51">3</text><text x="30" y="76">4</text><text x="30" y="99">5</text><text x="13" y="114">6</text>
+          </g>
+        </svg>
+        <ol style="list-style:none;padding:0;flex:1;min-width:200px">
+          <li><span class="num">1</span> <span lang="en">Top buttons</span><span lang="de">Obere Tasten</span></li>
+          <li><span class="num">2</span> <span lang="en">Scene slider and scene tools</span><span lang="de">Szenen-Regler und Werkzeuge</span></li>
+          <li><span class="num">3</span> <span lang="en">Scene type, test, frame slider</span><span lang="de">Szenentyp, Test, Frame-Regler</span></li>
+          <li><span class="num">4</span> <span lang="en">8×8 pixel grid</span><span lang="de">8×8-Pixelraster</span></li>
+          <li><span class="num">5</span> <span lang="en">Color palette</span><span lang="de">Farbpalette</span></li>
+          <li><span class="num">6</span> <span lang="en">Brightness, delay, duration</span><span lang="de">Helligkeit, Delay, Dauer</span></li>
+        </ol>
+      </div>
+
+      <div lang="en">
+        <h2><span class="num">1</span> Top buttons</h2>
+        <ul>
+          <li><b>Connect USB</b>: control the panel over the USB cable instead of Wi-Fi (Chrome/Edge only; hidden when the page comes from the panel itself).</li>
+          <li><b>Lock icon</b> beside the status line disables the hotspot. Locking over Wi-Fi asks for confirmation and lasts until restart or USB unlock; locking over USB persists until USB unlock. A panel with a right neighbor keeps its hotspot off until it restarts. ESP-NOW chaining still works.</li>
+          <li><b>Upload / Download</b>: load or save all scenes as a file in the separately hosted or local USB editor. These buttons are hidden on the panel's Wi-Fi page.</li>
+          <li><b>Demos</b>: replace the editor's scenes by a demo set.</li>
+          <li><b>Save &amp; Run</b>: write all scenes permanently to the panel and start playing them.</li>
+        </ul>
+        <h2><span class="num">2</span> Scenes</h2>
+        <ul>
+          <li><b>+</b> adds an empty scene <i>after</i> the current one. The copy icon copies the scene; it changes to a clipboard for pasting the copy <i>after</i> the current scene. The trash can deletes the current scene.</li>
+          <li><b>Store / Load</b>: a named library in the panel's memory, separate from the playlist. Load inserts the chosen scene after the current one. Handy to reuse scenes in other sets. <b>Restore default scenes</b> adds back deleted default scenes.</li>
+          <li><b>Share</b>: creates a link to the current scene. Whoever opens it while connected to <i>their own</i> panel gets the scene added to their editor.</li>
+        </ul>
+        <h2><span class="num">3</span> Scene types</h2>
+        <ul>
+          <li><b>Animation</b>: up to 32 frames, played one after the other. The frame slider or arrows select the frame to edit; the frame buttons are below the color palette.</li>
+          <li><b>Fading animation</b>: like an animation, but each frame is cross-faded into the next.</li>
+          <li><b>Scrolltext</b>: type the text and pick the color.</li>
+          <li>The <b>play</b> icon tests the current scene on the panel without saving it; it changes to a <b>stop</b> icon to end the test.</li>
+          <li>On a touchscreen, hold an enabled icon button to see its description without activating it.</li>
+        </ul>
+        <h2><span class="num">4</span> Drawing</h2>
+        <div class="figure">
+          <svg viewBox="0 0 120 50" width="150" role="img" aria-label="Gestures"><use href="#gestures"/></svg>
+          <ul style="flex:1;min-width:200px">
+            <li><b>1</b> Tap or drag over pixels to paint them in the selected color. Painting with the black color erases.</li>
+            <li><b>2</b> Press and hold a pixel until arrows appear, then drag to <b>shift</b> the frame by one or more pixels (wraps around). Supported phones vibrate briefly per step.</li>
+          </ul>
+        </div>
+        <h2><span class="num">5</span> Palette and color</h2>
+        <ul>
+          <li>Tap a swatch to select it, <b>long-press</b> a swatch to change its color (on a touchscreen, hold until it grows, then lift your finger).</li>
+          <li>The <b>fill</b> icon in the frame actions paints the whole frame in the selected color; fill with black to clear it. For scrolltext, a text field replaces the drawing grid; the palette remains visible.</li>
+        </ul>
+        <h2><span class="num">6</span> Brightness, delay, duration</h2>
+        <ul>
+          <li><b>Brightness</b>: per scene.</li>
+          <li><b>Delay</b>: time per frame (animation), length of one cross-fade (fading animation) or scroll speed per column (text). 10 ms to 2 s; fine steps for short times.</li>
+          <li><b>Duration</b> (not for text): how long the scene plays before the next one starts, 1 s to 5 min. <b>1 time</b> plays all frames exactly once, <b>loop</b> never ends. Scrolltexts always scroll through once.</li>
+        </ul>
+        <h2>Panel button</h2>
+        <ul>
+          <li><b>Short press</b>: next scene. After <b>Stop</b> or a test it resumes the saved scenes.</li>
+          <li><b>Chaining panels</b> (no router needed): switch on the <i>left</i> panel while holding its button (blue arrow), then hold the button of the <i>right</i> panel for about 1 s. Start playback on the rightmost panel; animations are shown identically, texts continue from panel to panel.</li>
+        </ul>
+        <p class="muted">When unlocked, the Wi-Fi is open: everyone nearby can change the panel.</p>
+      </div>
+
+      <div lang="de">
+        <h2><span class="num">1</span> Obere Tasten</h2>
+        <ul>
+          <li><b>Connect USB</b>: Panel über das USB-Kabel statt per WLAN steuern (nur Chrome/Edge; ausgeblendet, wenn die Seite vom Panel selbst kommt).</li>
+          <li><b>Schlosssymbol</b> neben der Statuszeile schaltet den Hotspot aus. Über WLAN wird die Sperre bestätigt und gilt bis zum Neustart oder Entsperren über USB; über USB bleibt sie bis zum Entsperren bestehen. Ein Panel mit rechtem Nachbarn hält seinen Hotspot bis zum Neustart aus. ESP-NOW bleibt aktiv.</li>
+          <li><b>Upload / Download</b>: alle Szenen im separat gehosteten oder lokalen USB-Editor aus einer Datei laden bzw. als Datei sichern. Auf der WLAN-Seite des Panels sind diese Tasten ausgeblendet.</li>
+          <li><b>Demos</b>: ersetzt die Szenen im Editor durch einen Demo-Satz.</li>
+          <li><b>Save &amp; Run</b>: speichert alle Szenen dauerhaft im Panel und startet die Wiedergabe.</li>
+        </ul>
+        <h2><span class="num">2</span> Szenen</h2>
+        <ul>
+          <li><b>+</b> fügt eine leere Szene <i>nach</i> der aktuellen ein. Das Kopiersymbol kopiert die Szene und wird zum Zwischenablage-Symbol, das die Kopie <i>nach</i> der aktuellen Szene einfügt. Der Mülleimer löscht die aktuelle Szene.</li>
+          <li><b>Store / Load</b>: eine Bibliothek mit Namen im Speicher des Panels, getrennt von der Abspielliste. Load fügt die gewählte Szene nach der aktuellen ein. Praktisch, um Szenen in anderen Sets wiederzuverwenden. <b>Restore default scenes</b> holt gelöschte Standardszenen zurück.</li>
+          <li><b>Share</b>: erzeugt einen Link zur aktuellen Szene. Wer ihn öffnet, während er mit <i>seinem eigenen</i> Panel verbunden ist, bekommt die Szene in seinen Editor eingefügt.</li>
+        </ul>
+        <h2><span class="num">3</span> Szenentypen</h2>
+        <ul>
+          <li><b>Animation</b>: bis zu 32 Frames, die nacheinander abgespielt werden. Der Frame-Regler oder die Pfeile wählen den Frame; die Frame-Tasten stehen unter der Farbpalette.</li>
+          <li><b>Fading animation</b>: wie die Animation, aber jeder Frame wird in den nächsten überblendet.</li>
+          <li><b>Scrolltext</b>: Text eingeben und Farbe wählen.</li>
+          <li>Das <b>Play</b>-Symbol testet die aktuelle Szene am Panel ohne zu speichern; es wird zum <b>Stopp</b>-Symbol, das den Test beendet.</li>
+          <li>Eine aktive Symboltaste auf dem Touchscreen gedrückt halten, um ihre Beschreibung anzuzeigen, ohne sie auszulösen.</li>
+        </ul>
+        <h2><span class="num">4</span> Zeichnen</h2>
+        <div class="figure">
+          <svg viewBox="0 0 120 50" width="150" role="img" aria-label="Gesten"><use href="#gestures"/></svg>
+          <ul style="flex:1;min-width:200px">
+            <li><b>1</b> Pixel antippen oder darüberziehen, um sie in der gewählten Farbe zu malen. Mit Schwarz wird gelöscht.</li>
+            <li><b>2</b> Pixel gedrückt halten, bis Pfeile erscheinen, dann ziehen: Der ganze Frame wird um einen oder mehrere Pixel <b>verschoben</b> (mit Umlauf). Unterstützte Handys vibrieren kurz pro Schritt.</li>
+          </ul>
+        </div>
+        <h2><span class="num">5</span> Palette und Farbe</h2>
+        <ul>
+          <li>Feld antippen zum Auswählen, <b>lang drücken</b>, um die Farbe zu ändern (am Touchscreen halten, bis das Feld größer wird, dann loslassen).</li>
+          <li>Das <b>Füllen</b>-Symbol bei den Frame-Tasten füllt den ganzen Frame mit der gewählten Farbe; Schwarz leert ihn. Bei Lauftext ersetzt ein Textfeld das Zeichenfeld, die Palette bleibt sichtbar.</li>
+        </ul>
+        <h2><span class="num">6</span> Helligkeit, Delay, Dauer</h2>
+        <ul>
+          <li><b>Brightness</b>: pro Szene.</li>
+          <li><b>Delay</b>: Zeit pro Frame (Animation), Dauer einer Überblendung (Fading) oder Scroll-Tempo pro Spalte (Text). 10 ms bis 2 s; kurze Zeiten lassen sich fein einstellen.</li>
+          <li><b>Duration</b> (nicht bei Text): wie lange die Szene läuft, bevor die nächste startet, 1 s bis 5 min. <b>1 time</b> spielt alle Frames genau einmal, <b>loop</b> endet nie. Lauftexte laufen immer genau einmal durch.</li>
+        </ul>
+        <h2>Taster am Panel</h2>
+        <ul>
+          <li><b>Kurz drücken</b>: nächste Szene. Nach <b>Stop</b> oder einem Test startet er die gespeicherten Szenen wieder.</li>
+          <li><b>Panels verketten</b> (ohne Router): das <i>linke</i> Panel einschalten, während der Taster gehalten wird (blauer Pfeil), dann am <i>rechten</i> Panel den Taster etwa 1 s halten. Wiedergabe am ganz rechten Panel starten; Animationen laufen identisch, Texte wandern von Panel zu Panel.</li>
+        </ul>
+        <p class="muted">Im entsperrten Zustand ist das WLAN offen: Jeder in Reichweite kann das Panel ändern.</p>
+      </div>
+
+    </div>
+  </main>
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.querySelector('#langToggle');
+      const params = new URLSearchParams(location.search);
+      const requested = params.get('lang');
+      const preferred = (navigator.language || 'en').toLowerCase().startsWith('de') ? 'de' : 'en';
+      function setLanguage(lang, updateUrl) {
+        root.lang = root.dataset.lang = lang;
+        document.title = lang === 'de' ? 'Pixelito – Hilfe' : 'Pixelito – Help';
+        if (!updateUrl) return;
+        params.set('lang', lang);
+        // Keeps the address shareable (and QR-code friendly) with the chosen language.
+        try { history.replaceState(null, '', `${location.pathname}?${params}${location.hash}`); } catch (error) { /* file:// */ }
+      }
+      setLanguage(requested === 'de' || requested === 'en' ? requested : preferred, false);
+      toggle.addEventListener('click', () => setLanguage(root.dataset.lang === 'de' ? 'en' : 'de', true));
+    })();
+  </script>
+</body>
+</html>

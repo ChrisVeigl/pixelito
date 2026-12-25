@@ -1,0 +1,31 @@
+/* Shared by the project pages (about.html, build.html). The editor and help.html
+   carry their own styles because the firmware embeds them as single files. */
+:root { color-scheme: dark; --bg: #101416; --panel: #1b2225; --line: #354146; --text: #f3f5f4; --muted: #9aa8aa; --accent: #e2b11e; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: radial-gradient(circle at 50% 0%, #263337, var(--bg) 60%) fixed; color: var(--text); font: 16px/1.5 ui-sans-serif, system-ui, sans-serif; }
+main { width: min(100%, 760px); margin: 0 auto; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; }
+h1 { flex: 1 1 240px; margin: 0; font-size: clamp(1.5rem, 5vw, 2.1rem); letter-spacing: .02em; }
+h2 { margin: 26px 0 6px; font-size: 1.15rem; color: var(--accent); }
+p, ul, ol { margin: 8px 0; }
+ul, ol { padding-left: 1.3em; }
+li { margin-bottom: 6px; }
+a { color: var(--accent); }
+code { padding: 1px 5px; border-radius: 4px; background: var(--bg); font-size: .92em; overflow-wrap: anywhere; }
+pre { margin: 8px 0; padding: 10px 12px; border-radius: 6px; background: var(--bg); overflow-x: auto; }
+pre code { padding: 0; overflow-wrap: normal; }
+a.button, button { display: inline-flex; align-items: center; min-height: 38px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 6px; background: #273135; color: var(--text); font: inherit; text-decoration: none; cursor: pointer; }
+a.button:hover, button:hover { border-color: var(--accent); }
+a.button.primary { border-color: #39b86f; background: #39b86f; color: #102018; font-weight: 700; }
+.panel { padding: 8px 20px 20px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--panel) 92%, transparent); box-shadow: 0 18px 50px #0005; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.figures { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; margin: 14px 0; }
+img { display: block; max-width: 100%; height: auto; border-radius: 8px; }
+.note { margin: 12px 0; padding: 10px 14px; border-left: 4px solid var(--accent); border-radius: 4px; background: var(--bg); }
+.note.danger { border-color: #ff7777; }
+.table { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+[data-lang=en] [lang=de], [data-lang=de] [lang=en] { display: none; }
+@media (max-width: 480px) { body { padding: 10px; } .panel { padding: 4px 14px 16px; } }

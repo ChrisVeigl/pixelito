@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pixelito</title>
+  <style>
+    :root { color-scheme: dark; --bg: #101416; --panel: #1b2225; --line: #354146; --text: #f3f5f4; --muted: #9aa8aa; --accent: #e2b11e; }
+    * { box-sizing: border-box; }
+    body { --page-padding: 24px; margin: 0; min-height: 100vh; display: grid; place-items: center; padding: var(--page-padding); background: radial-gradient(circle at 50% 0%, #263337, var(--bg) 60%); color: var(--text); font: 16px/1.4 ui-sans-serif, system-ui, sans-serif; }
+    html.touch-scroll-guard body { min-height: calc(100vh + 16px); padding-top: calc(var(--page-padding) + 16px); }
+    main { width: min(100%, 560px); min-width: 0; }
+    header { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 18px; }
+    header.actions { justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 8px; }
+    header.actions button, header.actions .file-button { padding-left: 10px; padding-right: 10px; }
+    header.actions #save { margin-left: auto; }
+    h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.4rem); letter-spacing: .02em; }
+    p { margin: 4px 0 0; color: var(--muted); }
+    .panel { padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--panel) 92%, transparent); box-shadow: 0 18px 50px #0005; }
+    .panel + .panel { margin-top: 12px; }
+    #grid { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; width: min(100%, 440px); margin: 0 auto 12px; touch-action: none; }
+    .scroll-hint { position: absolute; z-index: 2; display: grid; grid-template-columns: repeat(3, 1.3em); grid-template-rows: repeat(3, 1.3em); place-items: center; transform: translate(-50%, -50%); color: var(--accent); font-size: 2.8rem; font-weight: 900; line-height: 1; text-shadow: 0 0 6px #000, 0 2px 4px #000; pointer-events: none; }
+    .scroll-hint .up { grid-column: 2; grid-row: 1; }
+    .scroll-hint .left { grid-column: 1; grid-row: 2; }
+    .scroll-hint .right { grid-column: 3; grid-row: 2; }
+    .scroll-hint .down { grid-column: 2; grid-row: 3; }
+    .pixel { aspect-ratio: 1; min-width: 0; padding: 0; border: 2px solid #0008; border-radius: 5px; background: #101010; cursor: pointer; box-shadow: inset 0 0 0 1px #fff2; }
+    #palette { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; width: min(100%, 440px); margin: 0 auto 22px; }
+    .swatch { position: relative; height: 34px; min-height: 0; padding: 0; border: 2px solid var(--line); border-radius: 6px; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .swatch.selected { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+    .swatch.armed { transform: scale(1.15); }
+    .swatch input[type=color] { position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+    .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brightness { flex: 1 1 100%; min-width: 0; display: flex; align-items: center; gap: 12px; }
+    .brightness input { flex: 1; min-width: 0; }
+    .animation { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .animation input[type=range] { flex: 1; min-width: 0; }
+    .animation > label.frame-control { flex: 1 1 100%; }
+    .timing, .duration-only { flex: 1 1 100%; display: flex; align-items: center; gap: 12px; }
+    .timing input, .duration-only input { flex: 1; min-width: 0; }
+    .scene { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .scene input[type=range] { flex: 1; min-width: 0; }
+    .scene > label { flex: 1 1 100%; min-width: 0; }
+    .action-row { display: flex; justify-content: flex-end; gap: 6px; width: min(100%, 440px); min-width: 0; margin: 0 auto; }
+    .action-row .icon-button { flex: 0 1 44px; min-width: 0; height: 44px; padding: 5px; }
+    .action-row svg { width: 24px; height: 24px; flex: none; }
+    .action-row.frame-control { justify-content: center; margin-bottom: 18px; }
+    #sceneType { min-height: 38px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: 1.1rem; }
+    .scene-type { font-size: 1.1rem; }
+    /* The text field takes exactly the place of the frame slider and the grid, and
+       controls a scene type does not use keep their space (visibility instead of
+       display), so nothing moves when switching between scenes. */
+    .editor { position: relative; }
+    #grid[hidden] { display: grid !important; visibility: hidden; }
+    .text-only { position: absolute; inset: 0 0 12px; flex-direction: column; align-items: stretch; width: min(100%, 440px); margin: 0 auto; }
+    .text-only textarea { flex: 1; width: 100%; min-height: 0; resize: none; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
+    output { min-width: 3.5em; color: var(--text); text-align: right; }
+    label { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+    input[type=color] { width: 48px; height: 38px; padding: 3px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); cursor: pointer; }
+    input[type=range] { -webkit-appearance: none; appearance: none; height: 26px; margin: 0; background: transparent; cursor: pointer; }
+    input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--line); }
+    input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; margin-top: -10px; border: 0; border-radius: 50%; background: var(--accent); }
+    input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--accent); }
+    input[type=range]:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 13px; }
+    button { min-height: 38px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 6px; background: #273135; color: var(--text); font: inherit; cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    button:disabled { opacity: .45; cursor: default; }
+    button:disabled:hover { border-color: var(--line); }
+    .icon-button { display: inline-flex; align-items: center; justify-content: center; }
+    .icon-button { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+    #touchTooltip { position: fixed; z-index: 10; max-width: min(280px, calc(100vw - 16px)); padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); font-size: .9rem; box-shadow: 0 4px 12px #0008; pointer-events: none; }
+    .file-button { position: relative; display: inline-flex; align-items: center; min-height: 38px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 6px; background: #273135; color: var(--text); cursor: pointer; }
+    .file-button:hover, .file-button:focus-within { border-color: var(--accent); }
+    .file-button input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    @media (max-width: 480px) {
+      body { --page-padding: 8px; }
+      .panel { padding: 10px; }
+      .action-row { gap: 4px; }
+    }
+    @media (max-width: 360px) {
+      body { --page-padding: 4px; }
+      .panel { padding: 6px; }
+      .action-row { gap: 3px; }
+    }
+    button.primary { border-color: var(--accent); background: var(--accent); color: #181512; font-weight: 700; }
+    #save { border-color: #39b86f; background: #39b86f; color: #102018; }
+    #save:hover { border-color: #58d98b; background: #58d98b; }
+    button.active { border-color: #73d6a5; background: #73d6a5; color: #102018; font-weight: 700; }
+    a.button { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 6px; background: #273135; color: var(--text); text-decoration: none; }
+    a.button:hover { border-color: var(--accent); }
+    #help { min-width: 38px; padding: 8px 10px; font-weight: 700; }
+    #siteLinks { margin-top: 14px; font-size: .9rem; text-align: center; }
+    #siteLinks a { color: var(--muted); }
+    .status-row { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+    #status { flex: 1; min-width: 0; min-height: 1.4em; color: var(--muted); font-size: .9rem; }
+    #panelLock { flex: none; width: 52px; height: 52px; padding: 7px; }
+    #panelLock svg { width: 34px; height: 34px; flex: none; }
+    #panelLockOpen { color: #73d6a5; }
+    #panelLockClosed { color: #ff7777; }
+    dialog { width: min(90vw, 400px); padding: 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); box-shadow: 0 18px 50px #0008; }
+    dialog::backdrop { background: #0009; }
+    dialog h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    dialog p { margin: 0 0 14px; overflow-wrap: anywhere; }
+    progress { display: block; width: 100%; height: 14px; accent-color: var(--accent); }
+    dialog label { color: var(--text); }
+    dialog ol { margin: 14px 0 0; padding-left: 1.3em; color: var(--muted); font-size: .9rem; }
+    dialog ol li { margin-bottom: 6px; }
+    dialog ol strong { color: var(--text); font-weight: 600; }
+    #shareDialog { width: min(92vw, 520px); }
+    [hidden] { display: none !important; }
+    dialog input[type=text] { flex: 1; min-width: 0; min-height: 38px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
+    dialog p:empty { display: none; }
+    #storeMessage, #loadMessage, #shareMessage, #demoMessage { margin-top: 12px; color: var(--muted); font-size: .9rem; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 18px; }
+    #libraryList, #demoList { list-style: none; margin: 12px 0 0; padding: 0; max-height: 50vh; overflow-y: auto; display: grid; gap: 8px; }
+    #libraryList li, #demoList li { display: flex; gap: 8px; }
+    .library-name { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="actions">
+      <button id="connectUsb">Connect USB</button>
+      <label id="importScenes" class="file-button">Upload<input id="sceneFile" type="file" accept="application/json,.json" aria-label="Upload scenes"></label>
+      <button id="exportScenes">Download</button>
+      <button id="demoScenes" title="Load a demo set of scenes">Demos</button>
+      <button class="primary" id="save">Save &amp; Run</button>
+      <a class="button" id="help" href="help.html" target="_blank" rel="noopener" title="Help (English / Deutsch)" aria-label="Help">?</a>
+    </header>
+    <section class="panel">
+      <div class="scene">
+        <label>Scene <input id="scene" type="range" min="0" max="0" value="0"><output id="sceneValue">1 / 1</output></label>
+        <div class="action-row" aria-label="Scene actions">
+          <button id="loadScene" class="icon-button" title="Load a scene from the panel's flash memory" aria-label="Load scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h7l2 2h9v10H3zM12 12v5m-3-3 3 3 3-3"/></svg></button>
+          <button id="storeScene" class="icon-button" title="Store this scene in the panel's flash memory" aria-label="Store scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h14l2 2v16H4zM8 3v6h8V3M8 21v-7h8v7"/></svg></button>
+          <button id="shareScene" class="icon-button" title="Create a link to share this scene" aria-label="Share scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="19" r="2"/><path d="m8 11 8-5M8 13l8 5"/></svg></button>
+          <button id="copyPasteScene" class="icon-button" title="Copy this scene" aria-label="Copy scene">
+            <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="1"/><path d="M16 8V5a1 1 0 0 0-1-1H5v12h3"/></svg>
+            <svg class="paste-icon" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14h8m-3-3 3 3-3 3"/></svg>
+          </button>
+          <button id="addScene" class="icon-button" title="New empty scene after this one" aria-label="New scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button id="deleteScene" class="icon-button" title="Delete scene" aria-label="Delete scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg></button>
+          <button id="testScene" class="icon-button" title="Test scene" aria-label="Test scene" aria-pressed="false">
+            <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+            <svg class="stop-icon" hidden viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1"/></svg>
+          </button>
+        </div>
+      </div>
+      <label class="scene-type">Scene type <select id="sceneType"><option value="animation">Animation</option><option value="fade">Fading animation</option><option value="text">Scrolltext</option></select></label>
+    </section>
+    <section class="panel">
+      <div class="editor">
+        <div class="animation">
+          <label class="frame-control">Frame <input id="frame" type="range" min="0" max="0" value="0"><output id="frameValue">1 / 1</output></label>
+        </div>
+        <div id="grid" aria-label="8 by 8 pixel matrix"></div>
+        <label class="text-only">Text <textarea id="text" autocomplete="off" spellcheck="false" placeholder="TYPE YOUR MESSAGE"></textarea></label>
+      </div>
+      <div id="palette" aria-label="Color palette"></div>
+      <div class="action-row frame-control" aria-label="Frame actions">
+        <button id="previousFrame" class="icon-button" title="Previous frame" aria-label="Previous frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button id="nextFrame" class="icon-button" title="Next frame" aria-label="Next frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        <button id="copyPasteFrame" class="icon-button" title="Copy this frame" aria-label="Copy frame">
+          <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="1"/><path d="M16 8V5a1 1 0 0 0-1-1H5v12h3"/></svg>
+          <svg class="paste-icon" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14h8m-3-3 3 3-3 3"/></svg>
+        </button>
+        <button class="icon-button" id="all" title="Fill matrix with selected color" aria-label="Fill matrix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 9 9M5 11l6-6 7 7-6 6a2 2 0 0 1-3 0l-4-4a2 2 0 0 1 0-3ZM6 12h11M20 14s-2 2.5-2 4a2 2 0 0 0 4 0c0-1.5-2-4-2-4Z"/></svg></button>
+        <button id="addFrame" class="icon-button" title="New empty frame after this one" aria-label="New frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button id="deleteFrame" class="icon-button" title="Delete frame" aria-label="Delete frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg></button>
+      </div>
+      <div class="controls">
+        <label class="brightness">Brightness <input id="brightness" type="range" min="0" max="100" value="100"><output id="brightnessValue">100%</output></label>
+        <label class="timing">Delay <input id="delay" type="range" min="0" max="1000" step="1" value="566"><output id="delayValue">500 ms</output></label>
+        <label class="duration-only">Duration <input id="duration" type="range" min="0" max="100" step="1" value="10"><output id="durationValue">10 s</output></label>
+      </div>
+      <div class="status-row">
+        <div id="status" role="status"></div>
+        <button class="icon-button" id="panelLock" hidden disabled>
+          <svg id="panelLockClosed" hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></svg>
+          <svg id="panelLockOpen" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0M12 15v2"/></svg>
+        </button>
+      </div>
+    </section>
+    <p id="siteLinks"><a href="about.html">About Pixelito</a> · <a href="build.html">Build your own</a></p>
+  </main>
+  <div id="touchTooltip" role="tooltip" hidden></div>
+  <dialog id="wifiLockDialog" aria-labelledby="wifiLockTitle">
+    <h2 id="wifiLockTitle">Are you sure?</h2>
+    <p>Locking the panel will close the access point. Unsaved changes might be lost.</p>
+    <div class="dialog-actions">
+      <button id="wifiLockCancel">Cancel</button>
+      <button id="wifiLockConfirm" class="primary">OK</button>
+    </div>
+  </dialog>
+  <dialog id="saveDialog">
+    <h2>Saving scenes</h2>
+    <p id="saveProgressText">Preparing...</p>
+    <progress id="saveProgress" max="1" value="0"></progress>
+  </dialog>
+  <dialog id="storeDialog">
+    <h2>Store scene</h2>
+    <label>Name <input id="storeName" type="text" maxlength="32" autocomplete="off" spellcheck="false"></label>
+    <p id="storeMessage" role="status"></p>
+    <div class="dialog-actions">
+      <button id="storeCancel">Cancel</button>
+      <button class="primary" id="storeConfirm">Store</button>
+    </div>
+  </dialog>
+  <dialog id="loadDialog">
+    <h2>Load scene</h2>
+    <p id="loadMessage" role="status"></p>
+    <ul id="libraryList"></ul>
+    <div class="dialog-actions">
+      <button id="restoreScenes" title="Add the default scenes that are missing; your own scenes stay as they are">Restore default scenes</button>
+      <button id="loadClose">Close</button>
+    </div>
+  </dialog>
+  <dialog id="confirmDialog" aria-labelledby="confirmMessage">
+    <p id="confirmMessage"></p>
+    <div class="dialog-actions">
+      <button id="confirmCancel">Cancel</button>
+      <button id="confirmOk" class="primary">OK</button>
+    </div>
+  </dialog>
+  <dialog id="demoDialog">
+    <h2>Demo scenes</h2>
+    <p id="demoMessage" role="status"></p>
+    <ul id="demoList"></ul>
+    <div class="dialog-actions">
+      <button id="demoClose">Close</button>
+    </div>
+  </dialog>
+  <dialog id="shareDialog">
+    <h2>Share scene</h2>
+    <label>Link <input id="shareLink" type="text" readonly spellcheck="false"></label>
+    <p id="shareMessage" role="status"></p>
+    <ol>
+      <li>Send the link to anyone who owns a Pixelito (message, e-mail, ...).</li>
+      <li>They join the Wi-Fi network of their panel (<strong>Pixelito-XXXX</strong>, no password) and open the link in their browser. If the phone offers to "sign in" to the network, close that window and use the normal browser instead.</li>
+      <li>The scene is added to their editor. The <strong>play</strong> icon tries it out; <strong>Save &amp; Run</strong> keeps it on the panel.</li>
+    </ol>
+    <div class="dialog-actions">
+      <button id="shareCopy">Copy again</button>
+      <button class="primary" id="shareClose">Close</button>
+    </div>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
