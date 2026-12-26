@@ -33,6 +33,16 @@ const panelLockClosed = document.querySelector('#panelLockClosed');
 const panelLockOpen = document.querySelector('#panelLockOpen');
 const wifiLockDialog = document.querySelector('#wifiLockDialog');
 const isPanelPage = location.hostname === '192.168.4.1';
+// On the website, browser-panel.js answers the requests while no panel is
+// connected (it sets browserPanel). The firmware does not contain that file.
+let browserPanel = null;
+const browserPanelReady = isPanelPage ? null : new Promise(resolve => {
+  const script = document.createElement('script');
+  script.src = 'browser-panel.js';
+  script.onload = script.onerror = resolve;
+  document.head.append(script);
+});
+function browserNote() { return browserPanel && !usbConnected ? ' in this browser' : ''; }
 const minDelayMs = 10;
 const maxDelayMs = 2000;
 const delaySliderSteps = 1000;
@@ -87,6 +97,9 @@ let textOffset = 0;
 let testToken = 0;
 let testActive = false;
 let testStartRequest = null;
+// Settings the running test has (null while none runs), see updateTestSettings().
+let testSettings = null;
+let testSettingsBusy = false;
 // Clipboards for the Copy/Paste buttons (deep copies, independent of later edits).
 // A button copies while its clipboard is empty and pastes (emptying it again) otherwise.
 let copiedScene = null;
@@ -387,6 +400,7 @@ async function connectUsb() {
     });
     serialLineBuffer = '';
     serialScanIndex = 0;
+    cancelTest(); // a test running in the browser
     usbConnected = true;
     connectUsbButton.textContent = 'USB connected';
     connectUsbButton.classList.add('active');
@@ -632,7 +646,9 @@ function setTestActive(active) {
 }
 function cancelTest() {
   testToken += 1;
+  testSettings = null;
   if (frameController) frameController.abort();
+  if (browserPanel) browserPanel.stop();
   setTestActive(false);
 }
 function normalizeImportedScenes(value) {
@@ -931,6 +947,8 @@ function draw(focusGrid = true) {
 }
 async function request(path, timeoutMs = defaultRequestTimeoutMs) {
   if (usbConnected) return serialRequest(path, timeoutMs);
+  if (!isPanelPage) await browserPanelReady;
+  if (browserPanel) return browserPanel.request(path);
   const options = typeof AbortSignal.timeout === 'function' ? { signal: AbortSignal.timeout(timeoutMs) } : {};
   const response = await fetch(path, options);
   if (!response.ok) throw new Error((await response.text()) || 'request failed');
@@ -942,8 +960,8 @@ function sendCurrentFrame() {
   cancelTest();
   const path = `/api/frame?colors=${colorsToHex(activeColors())}&brightness=${scenes[currentScene].brightness}`;
   let result;
-  if (usbConnected) {
-    result = serialRequest(path);
+  if (usbConnected || browserPanel) {
+    result = request(path);
   } else {
     frameController = new AbortController();
     result = fetch(path, { signal: frameController.signal }).then(response => {
@@ -992,6 +1010,28 @@ async function uploadScene(sceneIndex, sceneData, onStep, isCancelled = () => fa
     done(`frame ${frameIndex + 1}`);
   }
 }
+function sceneSettings() {
+  const sceneData = scenes[currentScene];
+  return `brightness=${sceneData.brightness}&delay=${sceneData.delay}&duration=${sceneData.duration}`;
+}
+// Passes slider changes on to the running test. Only one request is under way at
+// a time; the latest slider positions follow when it is answered.
+async function updateTestSettings() {
+  if (testSettings === null || testSettingsBusy) return;
+  const token = testToken;
+  testSettingsBusy = true;
+  try {
+    while (token === testToken && testSettings !== sceneSettings()) {
+      testSettings = sceneSettings();
+      await request(`/api/test/settings?${testSettings}`);
+    }
+  } catch (error) {
+    if (token === testToken) status.textContent = `Could not change the running test: ${error.message}`;
+  } finally {
+    testSettingsBusy = false;
+    if (token !== testToken) updateTestSettings(); // a new test started meanwhile
+  }
+}
 // Uploads the current scene once; the panel then loops it on its own at the
 // configured speed, without any further traffic and without saving it.
 async function testScene() {
@@ -999,6 +1039,7 @@ async function testScene() {
   const token = testToken;
   setTestActive(true);
   status.textContent = 'Uploading scene...';
+  const uploadedSettings = sceneSettings();
   try {
     await uploadScene(0, scenes[currentScene], () => {}, () => token !== testToken);
     const startRequest = request('/api/test');
@@ -1008,7 +1049,10 @@ async function testScene() {
     } finally {
       if (testStartRequest === startRequest) testStartRequest = null;
     }
-    if (token === testToken) status.textContent = 'Testing the scene on the panel (press Stop to end)';
+    if (token !== testToken) return;
+    status.textContent = `Testing the scene${browserNote() || ' on the panel'} (press Stop to end)`;
+    testSettings = uploadedSettings;
+    updateTestSettings(); // sliders moved during the upload
   } catch (error) {
     if (token !== testToken) return;
     setTestActive(false);
@@ -1129,7 +1173,7 @@ document.querySelector('#save').addEventListener('click', async () => {
     }
     saveProgress.value = total;
     saveProgressText.textContent = 'Scenes saved';
-    status.textContent = 'Scenes saved';
+    status.textContent = `Scenes saved${browserNote()}`;
     setTimeout(() => saveDialog.close(), 700);
   } catch (error) {
     saveProgressText.textContent = 'Could not save scenes';
@@ -1284,7 +1328,7 @@ async function storeCurrentScene() {
     storeMessage.textContent = 'Writing to flash...';
     await request(`/api/library/store?name=${encodeURIComponent(name)}`, slowRequestTimeoutMs);
     lastStoredName = name;
-    status.textContent = `Scene stored as "${name}"`;
+    status.textContent = `Scene stored as "${name}"${browserNote()}`;
     storeDialog.close();
   } catch (error) {
     storeMessage.textContent = `Could not store the scene: ${error.message}`;
@@ -1626,16 +1670,18 @@ text.addEventListener('keydown', event => {
 delay.addEventListener('input', () => {
   scenes[currentScene].delay = sliderToDelay(delay.value);
   delayValue.value = `${scenes[currentScene].delay} ms`;
+  updateTestSettings();
 });
 duration.addEventListener('input', () => {
   const durationSeconds = sliderToDuration(duration.value);
   durationValue.value = durationLabel(durationSeconds);
   scenes[currentScene].duration = durationSeconds;
+  updateTestSettings();
 });
 brightness.addEventListener('input', () => {
   brightnessValue.value = `${brightness.value}%`;
   scenes[currentScene].brightness = Number(brightness.value);
-  sendCurrentFrame();
+  if (testActive) updateTestSettings(); else sendCurrentFrame();
 });
 // Color palette below the grid: click selects a color, a long press opens the
 // color picker to change that palette entry (on touchscreens once the finger is
@@ -1789,6 +1835,9 @@ request('/api/scenes', slowRequestTimeoutMs).then(data => {
 }).catch(() => {
   if (serialGeneration !== initialRequestGeneration) return;
   draw();
-  status.textContent = 'Panel not reachable: join its Wi-Fi or click "Connect USB"';
+  if (!browserPanel) status.textContent = 'Panel not reachable: join its Wi-Fi or click "Connect USB"';
 })
+  .then(() => {
+    if (browserPanel && serialGeneration === initialRequestGeneration) status.textContent = 'No panel connected: scenes are kept in this browser';
+  })
   .finally(importSharedScene);
